@@ -9,7 +9,7 @@ permanent bans as the penalty. The scout finds work; a human does it.
 Usage:
     python3 scripts/scout.py                    # rank what you can actually reach
     python3 scripts/scout.py --all-hardware     # include gated work
-    python3 scripts/scout.py --json             # machine-readable
+    python3 scripts/scout.py --json             # every bounty, machine-readable
     python3 scripts/scout.py --no-model         # never call Claude for estimates
     python3 scripts/scout.py --new-only         # only bounties not seen before
 """
@@ -163,6 +163,9 @@ def report(rows, warnings, owned, today) -> str:
         L.append("")
 
     L.append("`*` = effort estimated, not published by the board.")
+    if any(r["b"].source == "tinygrad" for r in claimable):
+        L.append("tinygrad marks a lock by cell colour, which its export drops: "
+                 "check the sheet before starting one of its rows.")
     return "\n".join(L)
 
 
@@ -191,6 +194,15 @@ def main() -> int:
         return 1
 
     rows, known_before = enrich(bounties, today, allow_model=not args.no_model)
+    if args.new_only:
+        tracked = len(rows)
+        rows = [r for r in rows if r["b"].ref not in known_before]
+
+    # The report prints its own warnings; these two outputs have no place for
+    # them, and a short board must never read as a complete one.
+    if args.json or not rows:
+        for w in warnings:
+            print(f"warning: {w}", file=sys.stderr)
 
     if args.json:
         print(json.dumps([{
@@ -202,15 +214,12 @@ def main() -> int:
             "effort_provenance": r["prov"], "money_per_hour": r["money"],
             "signal": r["signal"], "first_seen": r["b"].first_seen,
         } for r in rows], indent=2))
-        return 0
+        return 0 if rows else 3
 
-    if args.new_only:
-        fresh = [r for r in rows if r["b"].ref not in known_before]
-        if not fresh:
-            print(f"no new bounties across {len(ADAPTERS)} boards "
-                  f"({len(rows)} tracked, unchanged)")
-            return 3
-        rows = fresh
+    if not rows:
+        print(f"no new bounties across {len(ADAPTERS)} boards "
+              f"({tracked} tracked, unchanged)")
+        return 3
 
     text = report(rows, warnings, owned, today)
     print(text)

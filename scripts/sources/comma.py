@@ -56,6 +56,7 @@ query($org:String!, $num:Int!, $after:String) {
               repository { nameWithOwner }
               timelineItems(first:100, itemTypes:[CROSS_REFERENCED_EVENT]) { totalCount }
             }
+            ... on DraftIssue { title updatedAt }
           }
         }
       }
@@ -107,7 +108,7 @@ def _from_board(warn) -> list[Bounty] | None:
         # (four of comma's car ports are drafts) so they are kept, not dropped.
         repo = (content.get("repository") or {}).get("nameWithOwner", "")
         number = content.get("number")
-        title = content.get("title") or f.get("title") or "(draft item)"
+        title = content.get("title") or "(draft item)"
         out.append(Bounty(
             source=SOURCE,
             ref=f"{repo}#{number}" if repo and number else f"comma-draft:{title[:40]}",
