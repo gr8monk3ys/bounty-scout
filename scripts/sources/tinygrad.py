@@ -5,7 +5,7 @@ COLOUR (uncolored = up for grabs, yellow = locked, blue = pending review,
 green = complete), and CSV export drops formatting entirely. The `GitHub Owner`
 column is the available proxy — a row with an owner has been claimed — so a
 yellow row with an empty owner cell reads here as open when it is not. The
-report says so rather than pretending the status is authoritative.
+report prints that caveat under any tinygrad row it ranks.
 """
 
 import csv

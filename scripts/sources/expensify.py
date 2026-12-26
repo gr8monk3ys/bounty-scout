@@ -7,8 +7,8 @@ available.
 
 Most prices ARE on the issue, in the title, as "[$250] Show balance info...":
 32 of the 46 currently open Help Wanted issues carry one. The remainder keep the
-figure only in the Upwork job, and those stay None so the scorer can supply a
-band-bottom assumption rather than a zero.
+figure only in the Upwork job, and those stay None so the report counts them as
+unpriced rather than ranking them at zero.
 
 Competition is the number of PROPOSALS, counted from comment bodies. The race
 here happens before any code is written: contributors post a proposal under a

@@ -25,7 +25,12 @@ def run_gh(argv, retries=4):
     delay = 2.0
     r = None
     for attempt in range(retries + 1):
-        r = subprocess.run(argv, capture_output=True, text=True)
+        try:
+            r = subprocess.run(argv, capture_output=True, text=True)
+        except FileNotFoundError as exc:
+            raise SourceError(
+                "GitHub CLI (`gh`) not found. Install it from https://cli.github.com, "
+                "then: gh auth login -s read:project") from exc
         if r.returncode == 0:
             return r
         if attempt < retries and any(

@@ -45,8 +45,9 @@ FALLBACK_LADDER = ((100, 2), (300, 8), (500, 20), (1000, 40), (float("inf"), 60)
 
 # Expensify publishes no price on the issue at all; the figure lives in the
 # Upwork job. Its own contributing guide and the public bounty listings put the
-# common band at $250-500, so an unpriced Expensify issue is scored at the
-# bottom of that band rather than dropped.
+# common band at $250-500, so the EFFORT of an unpriced Expensify issue is read
+# off the bottom of that band. Its money score stays None: it is counted in the
+# report as unpriced, never ranked on a price nobody published.
 ASSUMED_AMOUNT = {"expensify": 250}
 
 
@@ -87,7 +88,9 @@ def _ask_claude(b) -> float | None:
     )
     try:
         r = subprocess.run(
-            ["claude", "-p", prompt],
+            # The issue text is a stranger's, so the session reading it gets no
+            # built-in tools and no MCP connectors: it can only answer.
+            ["claude", "-p", "--tools", "", "--strict-mcp-config", prompt],
             capture_output=True, text=True, timeout=120,
         )
         if r.returncode != 0:
